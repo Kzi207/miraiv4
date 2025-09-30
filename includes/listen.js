@@ -142,6 +142,32 @@ module.exports = function({
     await handlers['handleCreateDatabase']({
       event
     });
+    // Lưu user mỗi khi có tương tác
+    try {
+      if (event && event.senderID) {
+        const uid = String(event.senderID);
+        if (!global.data.allUserID.includes(uid)) {
+          global.data.allUserID.push(uid);
+        }
+        // lưu vào datajson
+        const dataJsonDir = path.join(__dirname, 'datajson');
+        const usersPath = path.join(dataJsonDir, 'users.json');
+        if (!fs.existsSync(dataJsonDir)) fs.mkdirSync(dataJsonDir, { recursive: true });
+        let usersObj = {};
+        if (fs.existsSync(usersPath)) {
+          try { usersObj = JSON.parse(fs.readFileSync(usersPath, 'utf-8')); } catch {}
+        }
+        if (!usersObj[uid]) {
+          let name = global.data?.userName?.get(uid);
+          if (!name) {
+            try { name = await Users.getNameUser(uid); } catch { name = uid; }
+          }
+          usersObj[uid] = { id: uid, name, firstSeenAt: Date.now() };
+          fs.writeFileSync(usersPath, JSON.stringify(usersObj, null, 2), 'utf-8');
+        }
+      }
+    } catch {}
+
     switch (event.type) {
       case "message":
       case "message_reply":

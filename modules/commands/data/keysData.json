@@ -8,5 +8,15 @@
         "key": "kzi_dd12",
         "used": false,
         "duration": 10
+    },
+    {
+        "key": "kzi_c833",
+        "used": false,
+        "duration": 50
+    },
+    {
+        "key": "kzi_d354",
+        "used": false,
+        "duration": 20
     }
 ]

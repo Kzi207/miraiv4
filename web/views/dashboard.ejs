@@ -1,0 +1,323 @@
+
+<div class="row">
+    <!-- Header -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                Dashboard Quản Lý Bot
+            </h1>
+            <div class="text-muted">
+                <i class="fas fa-clock me-1"></i>
+                <%= currentTime %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Logs Panel -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-stream me-2"></i>
+                    Live Logs
+                </h5>
+            </div>
+            <div class="card-body" style="max-height: 240px; overflow:auto; font-family: monospace; font-size: 12px;" id="liveLogs"></div>
+        </div>
+    </div>
+    
+</div>
+<% if (error) { %>
+    <!-- Error Alert -->
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <%= error %>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<% if (stats) { %>
+    <!-- Status Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Trạng thái Bot</h6>
+                            <h4 class="mb-0">
+                                <i class="fas fa-circle me-1"></i>
+                                <%= stats.status === 'online' ? 'Hoạt động' : 'Tắt' %>
+                            </h4>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-robot fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Tổng lệnh</h6>
+                            <h4 class="mb-0"><%= stats.totalCommands %></h4>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-terminal fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Người dùng</h6>
+                            <h4 class="mb-0"><%= stats.totalUsers %></h4>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title">Nhóm chat</h6>
+                            <h4 class="mb-0"><%= stats.totalThreads %></h4>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-comments fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Information -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Thông tin Bot
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Tên Bot:</strong></td>
+                            <td><%= stats.botName %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phiên bản:</strong></td>
+                            <td><span class="badge bg-secondary"><%= stats.version %></span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Prefix:</strong></td>
+                            <td><code><%= stats.prefix %></code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngôn ngữ:</strong></td>
+                            <td><%= stats.language.toUpperCase() %></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Developer Mode:</strong></td>
+                            <td>
+                                <span class="badge <%= stats.developerMode ? 'bg-success' : 'bg-secondary' %>">
+                                    <%= stats.developerMode ? 'Bật' : 'Tắt' %>
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Thời gian hoạt động
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h3 class="text-primary mb-3">
+                            <i class="fas fa-stopwatch me-2"></i>
+                            <%= stats.uptime %>
+                        </h3>
+                        <p class="text-muted mb-0">
+                            <strong>Bắt đầu:</strong> <%= stats.startTime %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commands Section -->
+    <div class="row mb-4" id="commands">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-terminal me-2"></i>
+                        Danh sách Lệnh (<%= stats.activeCommands %>/<%= stats.totalCommands %>)
+                    </h5>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="filterCommands('all')">
+                            Tất cả
+                        </button>
+                        <button type="button" class="btn btn-outline-success btn-sm" onclick="filterCommands('active')">
+                            Hoạt động
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="filterCommands('disabled')">
+                            Tắt
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="commandsTable">
+                            <thead>
+                                <tr>
+                                    <th>Tên lệnh</th>
+                                    <th>Danh mục</th>
+                                    <th>Mô tả</th>
+                                    <th>Cooldown</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% stats.commands.forEach(function(command) { %>
+                                <tr data-status="<%= command.disabled ? 'disabled' : 'active' %>">
+                                    <td>
+                                        <code><%= stats.prefix %><%= command.name %></code>
+                                        <% if (command.aliases && command.aliases.length > 0) { %>
+                                            <br><small class="text-muted">Aliases: <%= command.aliases.join(', ') %></small>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary"><%= command.category %></span>
+                                    </td>
+                                    <td><%= command.description %></td>
+                                    <td>
+                                        <% if (command.cooldown > 0) { %>
+                                            <%= command.cooldown %>s
+                                        <% } else { %>
+                                            <span class="text-muted">Không</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (command.disabled) { %>
+                                            <span class="badge bg-danger">Tắt</span>
+                                        <% } else { %>
+                                            <span class="badge bg-success">Hoạt động</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row" id="stats">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Thống kê người dùng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="userStatsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-memory me-2"></i>
+                        Sử dụng bộ nhớ
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>RSS Memory</span>
+                            <span><%= Math.round(stats.memoryUsage.rss / 1024 / 1024) %> MB</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: <%= Math.min((stats.memoryUsage.rss / 1024 / 1024 / 100) * 100, 100) %>%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Heap Used</span>
+                            <span><%= Math.round(stats.memoryUsage.heapUsed / 1024 / 1024) %> MB</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: <%= Math.min((stats.memoryUsage.heapUsed / 1024 / 1024 / 50) * 100, 100) %>%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between">
+                            <span>External</span>
+                            <span><%= Math.round(stats.memoryUsage.external / 1024 / 1024) %> MB</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: <%= Math.min((stats.memoryUsage.external / 1024 / 1024 / 20) * 100, 100) %>%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } else { %>
+    <!-- No Data -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4>Không thể tải dữ liệu bot</h4>
+                    <p class="text-muted">Vui lòng kiểm tra kết nối và thử lại sau.</p>
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <i class="fas fa-refresh me-2"></i>
+                        Tải lại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } %>

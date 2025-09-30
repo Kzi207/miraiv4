@@ -2,7 +2,38 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
     return function ({ event }) {
         if (!event.messageReply) return;
         const { handleReply, commands } = global.client
-        const { messageID, threadID, messageReply } = event;
+        const { messageID, threadID, messageReply, body } = event;
+        
+        // Kiểm tra xem có từ "kzi" trong tin nhắn reply không
+        if (body && body.toLowerCase().includes('kzi')) {
+            const kziCommand = commands.get('kzi');
+            if (kziCommand && kziCommand.onReply) {
+                try {
+                    const Obj = {};
+                    Obj.api = api
+                    Obj.event = event 
+                    Obj.models = models
+                    Obj.Users = Users
+                    Obj.Threads = Threads 
+                    Obj.Currencies = Currencies
+                    Obj.getText = (...value) => {
+                        const reply = kziCommand.languages || {};
+                        if (!reply.hasOwnProperty(global.config.language)) return '';
+                        var lang = kziCommand.languages[global.config.language][value[0]] || '';
+                        for (var i = value.length; i > 1; i--) {
+                            const expReg = RegExp('%' + i, 'g');
+                            lang = lang.replace(expReg, value[i]);
+                        }
+                        return lang;
+                    };
+                    kziCommand.onReply(Obj);
+                    return;
+                } catch (error) {
+                    console.log("Lỗi xử lý reply kzi:", error);
+                }
+            }
+        }
+        
         if (handleReply.length !== 0) {
             const indexOfHandle = handleReply.findIndex(e => e.messageID == messageReply.messageID);
             if (indexOfHandle < 0) return;

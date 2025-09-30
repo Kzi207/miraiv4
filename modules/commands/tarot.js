@@ -15,7 +15,7 @@ this.config = {
     hasPermssion: 0,
     credits: "Khánh Duy",
     description: "Xem tarot bằng Gemini AI",
-    commandCategory: "fun",
+    commandCategory: "tiện ích",
     usages: "[câu hỏi]",
     cooldowns: 5,
     images: []

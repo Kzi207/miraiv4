@@ -1,0 +1,112 @@
+<div class="row">
+    <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0"><i class="fas fa-user-slash me-2"></i>Quản lý Ban</h1>
+        <div class="text-muted"><i class="fas fa-clock me-1"></i><%= currentTime %></div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i>Người dùng bị ban (<%= users.length %>)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>UID</th>
+                                <th>Tên</th>
+                                <th>Lý do</th>
+                                <th>Thời gian</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (users.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted">Không có người dùng bị ban</td></tr>
+                            <% } %>
+                            <% users.forEach(function(u){ %>
+                                <tr>
+                                    <td><code><%= u.id %></code></td>
+                                    <td><%= u.name %></td>
+                                    <td><%= u.reason %></td>
+                                    <td><%= u.dateAdded %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success" onclick="unban('user','<%= u.id %>')">
+                                            <i class="fas fa-unlock me-1"></i>Gỡ ban
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="fas fa-comments me-2"></i>Nhóm bị ban (<%= threads.length %>)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>TID</th>
+                                <th>Tên nhóm</th>
+                                <th>Lý do</th>
+                                <th>Thời gian</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (threads.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted">Không có nhóm bị ban</td></tr>
+                            <% } %>
+                            <% threads.forEach(function(t){ %>
+                                <tr>
+                                    <td><code><%= t.id %></code></td>
+                                    <td><%= t.name %></td>
+                                    <td><%= t.reason %></td>
+                                    <td><%= t.dateAdded %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success" onclick="unban('thread','<%= t.id %>')">
+                                            <i class="fas fa-unlock me-1"></i>Gỡ ban
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function unban(type, id) {
+    try {
+        const res = await fetch('/api/unban', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, id })
+        });
+        const json = await res.json();
+        if (json.success) {
+            location.reload();
+        } else {
+            alert('Gỡ ban thất bại: ' + (json.error || 'Lỗi không xác định'));
+        }
+    } catch (e) {
+        alert('Lỗi kết nối tới server');
+    }
+}
+</script>
+
+

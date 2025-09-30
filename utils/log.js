@@ -1,5 +1,8 @@
 const chalk = require('chalk');
 const gradient = require("gradient-string");
+const QUIET = process.env.QUIET_LOG === '1';
+let pushLog;
+try { ({ pushLog } = require('../web/utils/logBuffer')); } catch {}
 const themes = [
   'blue',
   'dream2',
@@ -79,6 +82,10 @@ if (theme.toLowerCase() === 'blue') {
   error = chalk.red.bold;
 }
 module.exports = (text, type) => {
+  if (pushLog) {
+    pushLog({ level: (type||'info').toUpperCase(), message: String(text) });
+  }
+  if (QUIET) return; // không in ra console khi bật QUIET
   switch (type) {
     case "warn":
       process.stderr.write(co(`\r[ ERROR ] > ${text}`) + '\n');
@@ -92,6 +99,11 @@ module.exports = (text, type) => {
   }
 };
 module.exports.loader = (data, option) => {
+  if (QUIET) {
+    const label = option === 'error' ? '[ERROR]' : option === 'warn' ? '[WARN]' : '[LOAD]';
+    console.log(`${label} ${data}`);
+    return;
+  }
   switch (option) {
     case "warn":
       console.log(chalk.bold(co("[ WARNING ] > ")) + co(data))
@@ -105,6 +117,11 @@ module.exports.loader = (data, option) => {
   }
 }
 module.exports.load = (data, option) => {
+  if (QUIET) {
+    const label = option === 'error' ? '[ERROR]' : option === 'warn' ? '[LOGIN]' : '[LOGIN]';
+    console.log(`${label} ${data}`);
+    return;
+  }
   let coloredData = '';
   switch (option) {
     case 'warn':

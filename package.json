@@ -3,9 +3,12 @@
     "version": "3.0.0",
     "description": "A simple Facebook Messenger Bot made by me(CatalizCS) and my brother SpermLord.",
     "main": "mirai.js",
-    "scripts": {
-        "start": "node index"
-    },
+  "scripts": {
+    "start": "node mirai.js",
+    "bot": "node mirai.js",
+    "web": "node web/test-dashboard.js",
+    "web:prod": "node web/server.js"
+  },
     "repository": {
         "type": "git",
         "url": "git+https://github.com/DongDev-VN/Mirai-Bot-V3.git"
@@ -13,7 +16,7 @@
     "author": "DongDev",
     "dependencies": {
         "@dongdev/fca-unofficial": "^1.0.0",
-        "@ffmpeg-installer/ffmpeg": "^1.1.0",
+        "@ffmpeg-installer/ffmpeg": "1.1.0",
         "@google/generative-ai": "^0.24.1",
         "axios": "^1.11.0",
         "bluebird": "^2.11.0",
@@ -25,7 +28,10 @@
         "child_process": "^1.0.2",
         "crypto": "^1.0.1",
         "dayjs": "^1.11.18",
+        "ejs": "^3.1.10",
         "eval": "^0.1.8",
+        "express": "^5.1.0",
+        "express-ejs-layouts": "^2.5.1",
         "extract-zip": "^2.0.1",
         "figlet": "^1.7.0",
         "fs-extra": "^11.3.1",
@@ -34,6 +40,7 @@
         "jimp": "^1.6.0",
         "mal-scraper": "^2.13.2",
         "moment-timezone": "^0.5.45",
+        "multer": "^1.4.5-lts.1",
         "node-cron": "^3.0.3",
         "node-fetch": "^2.7.0",
         "npmlog": "^7.0.1",
@@ -46,7 +53,8 @@
         "totp-generator": "^1.0.0",
         "uniqid": "^5.4.0",
         "v": "^0.3.0",
-        "youtube-dl-exec": "^3.0.24",
-        "youtube-search-api": "^2.0.1"
+        "youtube-dl-exec": "3.0.25",
+        "youtube-search-api": "^2.0.1",
+        "ytdl-core-enhanced": "^1.4.1"
     }
 }

@@ -14,7 +14,15 @@
     "DeveloperMode": false,
     "autoCreateDB": true,
     "allowInbox": true,
-    "commandDisabled": [],
+    "commandDisabled": [
+        "domin.js",
+        "rela.js",
+        "cos.js",
+        "du.js",
+        "gai.js",
+        "vdanime.js",
+        "kzi.js"
+    ],
     "eventDisabled": [],
     "EMAIL": "",
     "PASSWORD": "",

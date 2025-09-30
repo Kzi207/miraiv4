@@ -1,0 +1,294 @@
+<div class="row">
+  <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0"><i class="fas fa-comments me-2"></i>Quản lý Nhóm</h1>
+    <div class="input-group" style="max-width: 420px;">
+      <input id="notifyMessage" type="text" class="form-control" placeholder="Nhập thông báo gửi tới nhóm đã chọn...">
+      <button class="btn btn-primary" onclick="sendNotify()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" onclick="toggleAll(this)"></th>
+                <th>Tên nhóm</th>
+                <th style="width: 160px;">TID</th>
+                <th style="width: 120px;">Thành viên</th>
+                <th style="width: 320px;">Thuê bot</th>
+              </tr>
+            </thead>
+            <tbody id="groupsBody">
+              <% if (!threads || threads.length === 0) { %>
+                <tr><td colspan="4" class="text-center text-muted">Không có dữ liệu</td></tr>
+              <% } else { %>
+                <% threads.forEach(function(t){ %>
+                  <tr>
+                    <td><input type="checkbox" class="groupCheck" value="<%= t.id %>"></td>
+                    <td><%= t.name %></td>
+                    <td><code><%= t.id %></code></td>
+                    <td><%= t.memberCount %></td>
+                    <td>
+                      <% if (t.rent) { %>
+                        <div><strong>Owner:</strong> <%= t.rent.ownerId || '—' %></div>
+                        <div><strong>Bắt đầu:</strong> <%= t.rent.startAt || '—' %></div>
+                        <div><strong>Kết thúc:</strong> <%= t.rent.endAt || '—' %></div>
+                        <div><strong>Ghi chú:</strong> <%= t.rent.note || '—' %></div>
+                        <div class="mt-1">
+                          <button class="btn btn-sm btn-outline-secondary" onclick="showRemain('<%= t.id %>')">Xem ngày còn lại</button>
+                          <button class="btn btn-sm btn-outline-success" onclick="extendDays('<%= t.id %>')">Thêm ngày</button>
+                        </div>
+                      <% } else { %>
+                        <span class="text-muted">Chưa cài đặt</span>
+                      <% } %>
+                      <div class="mt-1 d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="openRent('<%= t.id %>')">Cài đặt</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="clearRent('<%= t.id %>')">Xóa</button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 text-end mt-2">
+    <div class="btn-group">
+      <button class="btn btn-outline-primary" onclick="sendNotify()"><i class="fas fa-bullhorn me-1"></i>Gửi thông báo</button>
+      <button class="btn btn-outline-success" onclick="openActivateKey()"><i class="fas fa-key me-1"></i>Renkey (kích hoạt key)</button>
+      <button class="btn btn-outline-dark" onclick="openCreateKey()"><i class="fas fa-plus me-1"></i>Tạo key</button>
+    </div>
+  </div>
+  
+  <div class="col-12 mt-3">
+    <div class="alert alert-info">
+      Chọn 1 hoặc nhiều nhóm, nhập nội dung rồi bấm Gửi thông báo. Bot sẽ gửi trực tiếp vào nhóm.
+    </div>
+  </div>
+</div>
+
+<!-- Rent Modal -->
+<div class="modal fade" id="rentModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-handshake me-2"></i>Thiết lập Thuê Bot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rentThreadId">
+        <div class="mb-2">
+          <label class="form-label">Owner ID (UID)</label>
+          <input type="text" class="form-control" id="rentOwnerId" placeholder="UID người thuê">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Bắt đầu</label>
+          <input type="datetime-local" class="form-control" id="rentStartAt">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Kết thúc</label>
+          <input type="datetime-local" class="form-control" id="rentEndAt">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Ghi chú</label>
+          <input type="text" class="form-control" id="rentNote" placeholder="Ghi chú (tùy chọn)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-primary" onclick="saveRent()">Lưu</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- Activate Key Modal -->
+<div class="modal fade" id="activateKeyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-key me-2"></i>Kích hoạt bằng Key</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">Chọn nhóm</label>
+          <select id="activateThreadId" class="form-select">
+            <% if (threads && threads.length) { threads.forEach(function(t){ %>
+              <option value="<%= t.id %>"><%= t.name %> - <%= t.id %></option>
+            <% }) } %>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Key</label>
+          <input type="text" id="activateKeyInput" class="form-control" placeholder="Nhập key, ví dụ: kzi_ab12">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Owner (UID, tùy chọn)</label>
+          <input type="text" id="activateOwnerId" class="form-control" placeholder="UID người thuê (tùy chọn)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-success" onclick="activateKey()">Kích hoạt</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- Create Key Modal -->
+<div class="modal fade" id="createKeyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Tạo Key</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">Số ngày hiệu lực</label>
+          <input type="number" id="createKeyDays" class="form-control" min="1" value="10">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-dark" onclick="createKey()">Tạo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleAll(cb){
+  document.querySelectorAll('.groupCheck').forEach(x=>x.checked = cb.checked);
+}
+
+async function sendNotify(){
+  const msg = document.getElementById('notifyMessage').value.trim();
+  if(!msg) return alert('Nhập nội dung thông báo');
+  const ids = Array.from(document.querySelectorAll('.groupCheck:checked')).map(x=>x.value);
+  if(ids.length === 0) return alert('Chọn ít nhất 1 nhóm');
+  let ok = 0, fail = 0;
+  for(const tid of ids){
+    try{
+      const res = await fetch('/api/group/notify', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ threadId: tid, message: msg })});
+      const json = await res.json();
+      if(json.success) ok++; else fail++;
+    }catch{ fail++; }
+  }
+  alert(`Đã gửi: ${ok} | Lỗi: ${fail}`);
+}
+
+function openRent(tid){
+  document.getElementById('rentThreadId').value = tid;
+  document.getElementById('rentOwnerId').value = '';
+  document.getElementById('rentStartAt').value = '';
+  document.getElementById('rentEndAt').value = '';
+  document.getElementById('rentNote').value = '';
+  const modal = new bootstrap.Modal(document.getElementById('rentModal'));
+  modal.show();
+}
+
+async function saveRent(){
+  const tid = document.getElementById('rentThreadId').value;
+  const ownerId = document.getElementById('rentOwnerId').value.trim();
+  const startAt = document.getElementById('rentStartAt').value ? new Date(document.getElementById('rentStartAt').value).toISOString() : null;
+  const endAt = document.getElementById('rentEndAt').value ? new Date(document.getElementById('rentEndAt').value).toISOString() : null;
+  const note = document.getElementById('rentNote').value.trim();
+  const res = await fetch('/api/group/rent/set', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ threadId: tid, ownerId, startAt, endAt, note })});
+  const json = await res.json();
+  if(json.success){
+    location.reload();
+  } else {
+    alert('Lỗi lưu thuê bot: ' + (json.error||''));
+  }
+}
+
+async function clearRent(tid){
+  if(!confirm('Xóa thiết lập thuê bot cho nhóm này?')) return;
+  const res = await fetch('/api/group/rent/clear', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ threadId: tid })});
+  const json = await res.json();
+  if(json.success){
+    location.reload();
+  } else {
+    alert('Lỗi xóa thuê bot: ' + (json.error||''));
+  }
+}
+
+async function showRemain(tid){
+  try{
+    const res = await fetch('/api/group/rent/status/' + encodeURIComponent(tid));
+    const json = await res.json();
+    if(json.success){
+      alert('Còn lại: ' + json.data.remainingDays + ' ngày');
+    } else {
+      alert('Lỗi tải ngày còn lại');
+    }
+  }catch{
+    alert('Lỗi kết nối');
+  }
+}
+
+async function extendDays(tid){
+  const s = prompt('Nhập số ngày muốn thêm (>=1):');
+  const n = parseInt(s);
+  if(isNaN(n) || n<=0) return;
+  const res = await fetch('/api/group/rent/extend', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ threadId: tid, days: n })});
+  const json = await res.json();
+  if(json.success){
+    alert('Đã thêm ngày. Hết hạn mới: ' + (json.data?.time_end || '—'));
+    location.reload();
+  } else {
+    alert('Lỗi thêm ngày: ' + (json.error||''));
+  }
+}
+
+function openActivateKey(){
+  const modal = new bootstrap.Modal(document.getElementById('activateKeyModal'));
+  modal.show();
+}
+
+async function activateKey(){
+  const tid = document.getElementById('activateThreadId').value;
+  const key = document.getElementById('activateKeyInput').value.trim();
+  const ownerId = document.getElementById('activateOwnerId').value.trim();
+  if(!key) return alert('Nhập key');
+  const res = await fetch('/api/group/rent/activateKey', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ threadId: tid, key, ownerId })});
+  const json = await res.json();
+  if(json.success){
+    alert('Kích hoạt thành công. HSD: ' + (json.data?.time_end || '—'));
+    location.reload();
+  } else {
+    alert('Lỗi kích hoạt: ' + (json.error||''));
+  }
+}
+
+function openCreateKey(){
+  const modal = new bootstrap.Modal(document.getElementById('createKeyModal'));
+  modal.show();
+}
+
+async function createKey(){
+  const days = parseInt(document.getElementById('createKeyDays').value);
+  if(isNaN(days) || days<=0) return alert('Số ngày không hợp lệ');
+  const res = await fetch('/api/keys/create', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ durationDays: days })});
+  const json = await res.json();
+  if(json.success){
+    alert('Key mới: ' + json.data.key + ' (' + json.data.duration + ' ngày)');
+    document.getElementById('createKeyDays').value = 10;
+    bootstrap.Modal.getInstance(document.getElementById('createKeyModal')).hide();
+  } else {
+    alert('Lỗi tạo key: ' + (json.error||''));
+  }
+}
+</script>
+
+
